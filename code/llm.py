@@ -26,7 +26,7 @@ CACHE_DIR = ROOT / "cache" / "llm"
 CACHE_DIR.mkdir(parents=True, exist_ok=True)
 
 MODEL_MAIN = os.getenv("MODEL_MAIN", "claude-opus-5-5")
-MODEL_FAST = os.getenv("MODEL_FAST", "claude-haiku-5-5")
+MODEL_FAST = os.getenv("MODEL_FAST", "claude-sonnet-5-5")
 EFFORT = os.getenv("EFFORT", "medium")  # low | medium | high | xhigh | max
 # Reintento automático en otro modelo si el clasificador de seguridad rechaza
 USE_FALLBACKS = os.getenv("USE_FALLBACKS", "1") == "1"

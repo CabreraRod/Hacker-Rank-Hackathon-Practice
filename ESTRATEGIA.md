@@ -111,7 +111,7 @@ Reglas de oro:
 ### Lo que ya tienes listo en `code/`
 | Archivo | Qué hace |
 |---|---|
-| `llm.py` | `complete()`, `structured()` (JSON garantizado + Pydantic), adjuntos imagen/PDF, `pmap()` paralelo, caché, `usage_report()` con costo. Opus 5.5 con respaldo automático si rechaza. **Probado en vivo.** |
+| `llm.py` | `complete()`, `structured()` (JSON garantizado + Pydantic), adjuntos imagen/PDF, `pmap()` paralelo, caché, `usage_report()` con costo. Opus 5.5 (principal) y Sonnet 5.5 (rápido), con respaldo automático si rechaza. **Probado en vivo.** |
 | `retrieval.py` | BM25 + `read` + `grep` sobre una carpeta de docs. |
 | `evaluate.py` | % de acierto por columna + filas que fallan. |
 | `main.py` | CLI `--run`, `--eval`, `--smoke`. |
@@ -164,8 +164,8 @@ Lee el repo antes de hablar. Respuestas **largas y con mecanismo** (qué, cómo,
 ## 8. Checklist HOY
 - [x] Repo esqueleto + venv + dependencias fijadas
 - [x] API Anthropic probada (texto, JSON, imagen, PDF, paralelo, caché)
-- [ ] Saldo de API suficiente (~$20–30 de margen; 500 filas multimodales en Opus pueden costar varios dólares por corrida completa sin caché)
-- [ ] Cámara y micrófono probados
+- [x] Créditos de API recargados (reset gratuito ya usado: no hay segundo, cuidar el gasto)
+- [x] Cámara y micrófono probados
 - [ ] Discord: discord.gg/hackerrank-orchestrate
 - [ ] Alarma 30 min antes de las 12:30 UTC; comida y café listos
 - [ ] Dormir bien esta noche
