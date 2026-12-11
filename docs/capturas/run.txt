@@ -1,0 +1,8 @@
+$ python code/main.py --run
+Escrito 29 filas en support_tickets/output.csv
+| Modelo | Llamadas | Desde caché | Tokens in | Tokens out | Costo USD |
+|---|---|---|---|---|---|
+| claude-opus-4-8 | 1 | 1 | 1034 | 78 | 0.0071 |
+| claude-opus-5-5 | 56 | 56 | 586832 | 17418 | 2.6957 |
+
+**Costo total (incluye llamadas servidas desde caché a precio original): $2.7028**

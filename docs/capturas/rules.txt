@@ -1,0 +1,9 @@
+$ python code/main.py --decisions   (tabla de reglas)
+| Prioridad | Regla | Lee | Resultado |
+|---|---|---|---|
+| 100 | greeting | is_greeting_or_thanks | Replied |
+| 90 | out_of_scope | is_out_of_scope | Replied |
+| 80 | outage | is_outage | Escalated |
+| 70 | human_action | needs_human_action | Escalated |
+| 60 | ungrounded | citations_valid, grounded | Escalated |
+| 0 | answer | — | Replied |

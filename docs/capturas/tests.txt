@@ -1,0 +1,18 @@
+$ python -m unittest discover -s code/tests -v
+test_grounded_answer_replies (test_agent.TestAgentRules.test_grounded_answer_replies) ... ok
+test_injected_queries_cannot_change_decision (test_agent.TestAgentRules.test_injected_queries_cannot_change_decision) ... ok
+test_outage_escalates_even_if_grounded (test_agent.TestAgentRules.test_outage_escalates_even_if_grounded) ... ok
+test_ungrounded_escalates (test_agent.TestAgentRules.test_ungrounded_escalates) ... ok
+test_paths (test_agent.TestProductArea.test_paths) ... ok
+test_pick_area_mode (test_agent.TestProductArea.test_pick_area_mode) ... ok
+test_registry (test_infra.TestDecisions.test_registry) ... ok
+test_default (test_infra.TestRules.test_default) ... ok
+test_free_text_cannot_flip_rules (test_infra.TestRules.test_free_text_cannot_flip_rules) ... ok
+test_precedence (test_infra.TestRules.test_precedence) ... ok
+test_trace_is_deterministic (test_infra.TestRules.test_trace_is_deterministic) ... ok
+test_undeclared_read_fails (test_infra.TestRules.test_undeclared_read_fails) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.003s
+
+OK
