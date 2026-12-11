@@ -1,76 +1,134 @@
 # HackerRank Orchestrate — Holiday Edition (12–13 dic 2026)
 
-## Horarios clave (en UTC — conviértelos a tu zona)
+## 1. Horarios (UTC → conviértelos a tu zona)
 | Evento | UTC | PT |
 |---|---|---|
 | Llega el problema por email | Sáb 12 dic 12:30 | 4:30 AM |
 | **Cierre de entrega** | Dom 13 dic 12:30 | 4:30 AM |
-| **Cierre entrevista IA (30 min, voz, cámara)** | Dom 13 dic 13:30 | 5:30 AM |
+| **Cierre entrevista IA (30 min, voz + cámara)** | Dom 13 dic 13:30 | 5:30 AM |
 
-> ⚠️ La entrevista se abre al entregar y cierra 1 h después del deadline.
-> **Entrega a más tardar a las 11:00 UTC** para tener margen de hacer la entrevista descansado.
+> ⚠️ La entrevista se abre al entregar y cierra 1 h después del deadline. **Entrega antes de las 11:00 UTC.**
 
-## Cómo se califica (rúbrica de mayo; asumir similar hasta leer la de diciembre)
-4 dimensiones, puntuadas por separado:
-1. **Diseño del agente** — lee tu `code/`: separación retrieval / razonamiento / routing / salida, técnica justificada, grounding en `data/` (no conocimiento del modelo), lógica de escalamiento explícita, **determinismo** (deps fijas, seeds, README que corre), secretos en env vars.
-2. **Output (CSV)** — se califica fila por fila. Cero políticas inventadas; ante riesgo, **escalar** en vez de adivinar.
-3. **AI Fluency (log.txt del chat)** — prompts claros y acotados; evidencia de que **tú** criticas, verificas y diriges a la IA.
-4. **Entrevista IA** — comprensión, trade-offs (qué descartaste y por qué), modos de fallo, **honestidad** sobre qué diseñaste tú vs. qué generó la IA.
+---
 
-Dato: en agosto el top 3 se separó por **1.2 puntos**. No se gana con features; se gana con disciplina en las 4 dimensiones.
+## 2. Cómo se califica (OFICIAL — leaderboards de junio y agosto)
+| Componente | Máx | Top-10 de agosto | Lectura |
+|---|---|---|---|
+| Chat transcript | 10 | 8.8 – 9.9 | Todos los buenos lo sacan ~9.5. Solo no lo pierdas. |
+| Código (zip) | 30 | 26.1 – 28.2 | Muy parejo. Requisito mínimo, no diferencia. |
+| Entrevista IA | 30 | 21.6 – 26.7 | **Diferencia ±5 pts.** |
+| **Output CSV** | 30 | **18.0 – 24.0** | **Donde más se separa la gente. Aquí se ganó agosto** (#1: 23.1 vs #2: 19.2). |
 
-## Lecciones de los ganadores
-- **"Un agente, una herramienta."** Multi-agente solo si hay necesidad real. (Ganador mayo, #1 de 12,885)
-- **"Deja que el modelo describa; que el código determinista decida."** (Ganador agosto, 84.2/100)
-- **"Decidir rápido qué NO construir."** (#3 agosto)
-- `temperature=0` **no** garantiza reproducibilidad (alguien tuvo 43/140 respuestas distintas). Cachea respuestas del LLM y fija lo que puedas en código.
-- Lo que te hunde: optimizar algo *adyacente* a lo que se califica. Lee la rúbrica 3 veces.
+Final = suma directa. Agosto: #1 84.2 · #2 83.2 · #3 83.0 → **1.2 pts entre los tres primeros.**
+En junio el output fue duro para todos (11–14/30): el problema multimodal se comió a la gente.
 
-## Arquitectura base (adaptar al problema)
-```
-input → [guardrails deterministas: vacío / off-topic / prompt-injection multilingüe]
-      → [clasificador barato (Haiku) → etiquetas estructuradas]
-      → [agente principal (Sonnet/Opus) con 1 tool: search | read | grep sobre data/]
-      → [validador en código: ¿citó algo que realmente leyó? ¿campos válidos? si no → escalar]
-      → output.csv (schema Pydantic estricto)
-```
-- Retrieval híbrido: BM25 + embeddings + RRF (+ rerank si hay tiempo). Índice local.
-- Salida estructurada con enum para cada columna categórica.
-- Caché en disco de cada llamada LLM (por hash de input) → reproducible y barato de re-correr.
+**Conclusión:** el código y el chat se dan por hechos. Se gana en **la precisión del output** y en la **entrevista**.
 
-## Plan hora por hora (H0 = llega el problema)
-| Bloque | Qué hacer | Entregable |
+(No oficial, de un toolkit de la comunidad: el código pesa arquitectura 30%, prompts/tools 30%, robustez 25%, rigor 15%; "lo que dices en el README sin código que lo respalde no cuenta"; una decisión correcta con justificación vacía queda topada ~70% en esa fila; en la entrevista, las respuestas largas y con mecanismo puntúan mejor que las cortas.)
+
+---
+
+## 3. Qué esperar mañana (tendencia de las 5 ediciones)
+| Edición | Problema | Entradas |
 |---|---|---|
-| **H0–H1.5** | Leer problema, rúbrica y TODOS los datos de ejemplo a mano. Anotar casos raros, ambigüedades, trampas (injection, idiomas, tickets vacíos). **Sin código.** | `NOTAS.md` con tu entendimiento + lista de casos difíciles |
-| **H1.5–H2.5** | Diseñar arquitectura tú mismo; usar la IA para criticarla, no para crearla. Decidir qué NO construir. | `DISENO.md` con decisiones y alternativas descartadas |
-| **H2.5–H4** | Esqueleto end-to-end tonto que ya escribe un output válido (aunque malo). | Pipeline corre de punta a punta |
-| **H4–H5** | **Harness de evaluación** contra los ejemplos con respuesta conocida: métrica por columna + lista de errores. | `python main.py --eval` |
-| **H5–H12** | Iterar: mirar errores → hipótesis → cambio → re-evaluar. Guardrails, escalamiento, retrieval. Commit por cada mejora con su métrica. | Curva de mejora en git log |
-| **H12–H17** | **DORMIR (mín. 4–5 h).** La entrevista vale tanto como el código. | — |
-| **H17–H20** | Revisar output final fila por fila en casos de riesgo. Probar reproducibilidad (2 corridas = mismo output). | Output congelado |
-| **H20–H21.5** | README que corre desde cero en venv limpio, `.env.example`, deps fijadas, limpieza. Preparar notas de entrevista. | Repo listo |
-| **H21.5–H22.5** | **ENTREGAR** (código + output + transcript). Hacer la entrevista. | ✅ |
+| May | Triage de tickets de soporte | texto + corpus de docs |
+| Jun | Verificación de reclamos de daños | **fotos** |
+| Ago | Router de notificaciones WhatsApp | texto + imágenes + **notas de voz** + 13 CSV de contexto + historial |
+| Sep | "Buy or Wait?" asequibilidad | 25k transacciones + perfiles + mensajes + **imágenes de recibos** + FX |
+| Oct | Auditoría de borrado de datos | CSV + **PDFs, imágenes, logs, JSON, snapshots SQL** |
 
-## Reglas para el transcript (AI Fluency)
-- Prompts con: objetivo, contexto, restricciones, criterio de aceptación.
-- Cuando la IA proponga algo, escribe explícitamente: "no, porque X; hazlo así".
-- Pide verificación: "corre el eval y muéstrame qué filas empeoraron".
-- Nunca "haz todo el agente". Siempre piezas acotadas que tú decidiste.
-- Si el problema trae un `AGENTS.md` con formato de log, **síguelo al pie de la letra** (en mayo: `%USERPROFILE%\hackerrank_orchestrate\log.txt`, append-only, fuera del repo).
+**Predicción para diciembre:**
+- **Multimodal y de varias fuentes** (CSV + PDFs/imágenes, quizá audio o SQL). Hay que cruzar fuentes.
+- **~250–500 filas** a procesar y **~25–30 ejemplos etiquetados**.
+- **Output estricto**: enums exactos, y quizá JSON anidado donde el orden cuenta (como en octubre).
+- **Entradas adversarias**: prompt injection, estafas, textos en varios idiomas, señuelos.
+- **Trampas lógicas**: fecha de corte (solo evidencia hasta cierta fecha), identidades que cambian, "lo que dice el usuario es un reclamo, no una prueba".
+- **Entregables extra** (desde octubre):
+  - `code/evaluation/` con un **reporte de evaluación**: precisión por caso, fila, campo y secuencia; **≥3 casos de prueba propios**; fallos y mejoras.
+  - Un **reporte de uso**: proveedor, modelos, llamadas, tokens in/out, tokens por request y **costo** por modelo.
+  - `log.txt` en la raíz, con el formato EXACTO que pida el `AGENTS.md`.
+  - Posiblemente un `agent-trace.zip` con las sesiones de Claude Code (sale de `%USERPROFILE%\.claude\projects\`), redactado.
 
-## Preparación de la entrevista (escribir durante el día, no al final)
-- Diagrama de 30 segundos de la arquitectura.
-- 3 decisiones clave + la alternativa que descartaste en cada una + por qué.
-- 3 modos de fallo conocidos y cómo los mitigas (o por qué no).
-- Métricas: baseline → final, y qué cambio dio más ganancia.
-- Qué escribiste tú vs. qué generó la IA (honestidad = puntos).
-- Qué harías con 1 semana más.
+---
 
-## Checklist HOY (antes de dormir)
-- [ ] API keys listas como variables de entorno (Anthropic + embeddings si usas) — **con saldo**.
-- [ ] Python 3.11+ y venv funcionando; `pip install` de: anthropic, pydantic, rank-bm25, lancedb o numpy, pandas, python-dotenv.
-- [ ] Repo git inicializado y plantilla vacía (`code/main.py`, `code/README.md`, `.env.example`, `.gitignore` con `.env`).
-- [ ] Probar cámara + micrófono para la entrevista.
-- [ ] Discord: discord.gg/hackerrank-orchestrate (aclaraciones del problema).
-- [ ] Alarma 30 min antes del inicio. Comida y café listos.
-- [ ] Dormir bien esta noche.
+## 4. Arquitectura ganadora (el patrón que repiten todos los top)
+> **"El modelo describe, el código decide."** — #1 de agosto
+
+```
+fuentes (CSV, PDF, img, audio)
+  → [1. EXTRAER] el LLM convierte cada pieza no estructurada en HECHOS tipados (Pydantic),
+                 con cita a la evidencia. Sin decidir nada. Cacheado.
+  → [2. RESOLVER] código: unir por IDs, resolver identidades, filtrar por fecha de corte,
+                 descartar señuelos.
+  → [3. DECIDIR] motor de reglas determinista con precedencia fija. Cada regla declara
+                 qué campos lee → el texto inyectado no puede llegar a reglas que no lo leen.
+  → [4. EXPLICAR] justificación armada desde los hechos + reglas que dispararon (o el LLM
+                 redacta sobre hechos ya decididos).
+  → [5. VALIDAR] código: enums, orden, formato, citas que existen. Si algo falla → camino
+                 seguro (escalar / estado conservador).
+  → output.csv
+```
+Reglas de oro:
+- **El modelo nunca hace aritmética ni llena campos de contrato exacto** (montos, fechas, IDs, enums finales). Eso lo hace el código.
+- **Registro de decisiones**: cada ambigüedad del enunciado es un "switch" con nombre y un default justificado (en `NOTAS.md`). Oro puro para la entrevista.
+- **Fijarse en la dirección del error**: un error optimista (decir "seguro/completo" cuando no lo es) suele ser el peligroso.
+- **Reproducibilidad**: la caché (`cache/llm/`) va en la entrega para que se pueda reproducir offline. La API ya no acepta temperature.
+
+### Lo que ya tienes listo en `code/`
+| Archivo | Qué hace |
+|---|---|
+| `llm.py` | `complete()`, `structured()` (JSON garantizado + Pydantic), adjuntos imagen/PDF, `pmap()` paralelo, caché, `usage_report()` con costo. Opus 5.5 con respaldo automático si rechaza. **Probado en vivo.** |
+| `retrieval.py` | BM25 + `read` + `grep` sobre una carpeta de docs. |
+| `evaluate.py` | % de acierto por columna + filas que fallan. |
+| `main.py` | CLI `--run`, `--eval`, `--smoke`. |
+
+---
+
+## 5. Plan hora por hora (H0 = 12:30 UTC sáb)
+| Bloque | Qué hacer | Sale de aquí |
+|---|---|---|
+| **H0–0.5** | Clonar el repo oficial en carpeta NUEVA. Leer `AGENTS.md` y el formato del log. Copiar mis `code/*.py` y adaptarlos a su estructura. Abrir una sesión nueva de Claude Code ahí. | Repo listo y log funcionando |
+| **H0.5–2** | Leer el problema 2 veces. **Abrir los datos a mano**: 10 filas de cada archivo, 5 PDFs/imágenes, TODOS los ejemplos etiquetados. Buscar trampas. **Sin código.** | `NOTAS.md`: entendimiento + trampas + registro de decisiones |
+| **H2–3** | Diseñar el pipeline yo (las 5 capas). La IA lo critica, no lo crea. Decidir qué NO construir. | Diagrama + decisiones en `NOTAS.md` |
+| **H3–4.5** | Pipeline tonto end-to-end que escribe un output **válido** con todas las filas. | Primer output entregable (seguro de vida) |
+| **H4.5–5.5** | Eval: métrica que imita la oficial (fila completa, no solo columnas sueltas) + **3–10 casos de prueba propios** con respuesta a mano. | `python code/main.py --eval` |
+| **H5.5–13** | Iterar: errores → hipótesis → cambio → eval. **Commit por mejora con su métrica.** Un cambio de ±1 fila en 30 es ruido. | Curva de mejora en git |
+| **H13–17.5** | **DORMIR.** La entrevista vale 30 pts. | — |
+| **H17.5–20** | Corrida final completa. Revisar a mano las filas de riesgo. Correr 2 veces → mismo output. | Output congelado |
+| **H20–21.5** | Reporte de evaluación + reporte de uso + README que corre desde cero en venv limpio + zip sin dataset/venv/secretos. Preparar la entrevista. | Entregables completos |
+| **H21.5–22.5** | **ENTREGAR** (≤11:00 UTC). Entrevista. | ✅ |
+
+---
+
+## 6. Chat transcript (10 pts — no perderlos)
+- Prompts con objetivo, contexto, restricciones y criterio de aceptación.
+- Cuando la IA proponga algo, corrígela por escrito: "no, porque X; hazlo así". **Que se vea que tú decides la arquitectura.**
+- Pide verificación: "corre el eval y dime qué filas empeoraron".
+- Nada de "haz todo el agente". Piezas acotadas que tú decidiste.
+- **Trabaja en una carpeta nueva** para que la traza de Claude Code tenga solo sesiones de la competencia.
+- Sé honesto en el log y en la entrevista: "preparé utilidades genéricas el día antes (caché, eval, BM25)". Confirma en las reglas o en Discord que se permite.
+
+---
+
+## 7. Entrevista IA (30 pts — prepararla DURANTE el día)
+Lee el repo antes de hablar. Respuestas **largas y con mecanismo** (qué, cómo, por qué, qué pasa si falla).
+- [ ] Explicar la arquitectura en 30 s (las 5 capas).
+- [ ] 3 decisiones clave + alternativa descartada + por qué.
+- [ ] Registro de decisiones: las ambigüedades del enunciado y el default que elegiste.
+- [ ] Cómo manejas injection, idiomas, señuelos y la fecha de corte.
+- [ ] Métricas: baseline → final, y qué cambio dio más.
+- [ ] 3 modos de fallo conocidos + dirección del error + mitigación.
+- [ ] Reproducibilidad (caché) y costo total.
+- [ ] Qué diseñaste tú vs. qué escribió la IA.
+- [ ] Qué harías con una semana más.
+
+---
+
+## 8. Checklist HOY
+- [x] Repo esqueleto + venv + dependencias fijadas
+- [x] API Anthropic probada (texto, JSON, imagen, PDF, paralelo, caché)
+- [ ] Saldo de API suficiente (~$20–30 de margen; 500 filas multimodales en Opus pueden costar varios dólares por corrida completa sin caché)
+- [ ] Cámara y micrófono probados
+- [ ] Discord: discord.gg/hackerrank-orchestrate
+- [ ] Alarma 30 min antes de las 12:30 UTC; comida y café listos
+- [ ] Dormir bien esta noche
