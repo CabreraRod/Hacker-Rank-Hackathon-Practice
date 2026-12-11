@@ -28,6 +28,40 @@ En junio el output fue duro para todos (11–14/30): el problema multimodal se c
 
 ---
 
+## 2b. Plan de ataque: dónde dejaron puntos los últimos ganadores
+**Récord: 88.6 (octubre, #1).** Ningún ganador fue el mejor en las cuatro partes a la vez.
+
+| | Chat /10 | Entrevista /30 | Output /30 | Código /30 | Total |
+|---|---|---|---|---|---|
+| #1 octubre | 8.8 | 25.8 | 28.8 | 25.2 | 88.6 |
+| #1 agosto | 8.9 | 26.1 | 23.1 | 26.1 | 84.2 |
+| #1 junio | 6.5 | 25.2 | 13.5 | 27.3 | 72.5 |
+| **Mejor de cada parte (cualquier edición)** | 9.9 | 27.0 | 29.1 | 28.2 | **94.2** |
+| **Nuestra meta** | 9.8 | 27+ | top del campo | 28 | **~92** |
+
+**Cómo se gana cada parte depende del problema.** En octubre el output fue fácil para los top (28.8): se decidió en **código y entrevista**. En agosto el output fue difícil: se decidió en **output**. → Hay que ser top en las 4 a la vez.
+
+### Patrones de los ganadores que vamos a superar
+1. **Los #1 descuidan el chat** (8.8, 8.9, 6.5). → +1 punto casi gratis: prompts específicos, correcciones por escrito, pedir verificación, honestidad.
+2. **El código del #1 de octubre sacó 25.2**; el mejor código histórico, 28.2. → +3 puntos con:
+   - motor de reglas con lecturas declaradas (`code/rules.py`) + test que prueba que el texto inyectado no cambia decisiones;
+   - registro de decisiones (`code/decisions.py`) que alimenta README y entrevista;
+   - tests (`python -m unittest discover -s code/tests`), caché para reproducir offline, README que corre desde cero, `code/evaluation/` completo.
+3. **La entrevista se topa en ~27.** El juez castigó a un finalista por "no conocer sus propias constantes" y premió "rechazar cambios que no mejoraban". → Hoja de repaso generada desde `decisions.render()` + bitácora de cambios rechazados con su número.
+4. **Output:** el #3 de junio subió la detección de contradicciones de 60% a 80% con **voto mayoritario (re-preguntar 3 veces) solo en casos dudosos**. → Usarlo en las filas de baja confianza, no en todas.
+
+### Preguntas que hace el juez (confirmadas por un participante de agosto)
+Arquitectura · qué es determinista y qué es LLM · cómo se arbitran conflictos · flujo de una fila de punta a punta · retrieval · calibración de confianza · cómo usaste la IA para programar · trade-offs · límites honestos.
+Trampas: "¿Por qué ese número?" (origen + alternativa perdedora) · "¿Es determinista?" (di dónde está el límite) · "¿Sobreajustaste?" (ideas rechazadas con números) · "¿Cuál es tu score?" (siempre di el set y su tamaño) · "Recórreme una fila" (nombra cada módulo).
+
+### Nunca decir sin evidencia
+"Escribí cada línea yo" · "Es 100% determinista" · "Saco 100%" · "No hay supuestos específicos del dataset" · "Maneja todo tipo de ataque" · "Los tests prueban que generaliza".
+
+### Regla de honestidad
+Revisar filas a mano sirve para **encontrar bugs y arreglarlos en el código**. Nunca se edita `output.csv` a mano ni se hardcodean respuestas por ID: es trampa y el juez lee el repo.
+
+---
+
 ## 3. Qué esperar mañana (tendencia de las 5 ediciones)
 | Edición | Problema | Entradas |
 |---|---|---|
@@ -81,6 +115,9 @@ Reglas de oro:
 | `retrieval.py` | BM25 + `read` + `grep` sobre una carpeta de docs. |
 | `evaluate.py` | % de acierto por columna + filas que fallan. |
 | `main.py` | CLI `--run`, `--eval`, `--smoke`. |
+| `rules.py` | Motor de reglas: cada regla declara qué campos lee; `check_isolation()` prueba que la inyección no cambia decisiones; `describe()` genera la tabla de reglas. |
+| `decisions.py` | Registro de constantes y ambigüedades (valor, por qué, alternativa descartada, evidencia) → `render()` para README y entrevista. |
+| `tests/` | 6 tests de la infraestructura (`python -m unittest discover -s code/tests`). |
 
 ---
 
